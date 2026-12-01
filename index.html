@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#292b40">
+<title>demo</title>
+<style>
+  :root { color-scheme: light; --gold:#efc044; --ink:#39394f; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  html,body { margin:0; min-height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+  body {
+    position:relative; min-height:calc(100vh + 160px); color:#f5e6bd;
+    background:
+      radial-gradient(ellipse at 78% 78%, rgba(72,79,111,.35), transparent 42%),
+      linear-gradient(160deg,#3d3d53 0%,#292b40 70%,#222638 100%);
+    padding: max(clamp(16px,calc(3vw + 6px),28px), env(safe-area-inset-top)) max(clamp(12px,4vw,18px), env(safe-area-inset-right)) max(clamp(20px,5vw,36px), env(safe-area-inset-bottom)) max(clamp(12px,4vw,18px), env(safe-area-inset-left));
+  }
+  .page { width:min(100%,590px); margin:0 auto; }
+  .identity { text-align:center; font-size:clamp(16px,3.95vw,23px); font-weight:400; margin:clamp(6px,2vw,15px) 0 clamp(13px,calc(7.5vw - 11px),33px); overflow-wrap:anywhere; }
+  .ticket {
+    position:relative; width:min(76.5%, 373px); margin:0 auto; container-type:inline-size; --n:clamp(11px,calc(4.4cqw - 3px),19px);
+    background:#fff; color:#111; border-radius:5px; overflow:hidden;
+    box-shadow:0 12px 35px rgba(0,0,0,.14);
+  }
+  .ticket-head {
+    min-height:clamp(66px,19cqw,94px); display:flex; align-items:center; justify-content:center;
+    padding:clamp(10px,3.2cqw,16px); text-align:center; background:var(--gold);
+    color:#f9e8b6; font-size:clamp(14px,calc(5cqw - 3px),22px); line-height:1.5;
+  }
+  .ticket-head { position:relative; z-index:1; }
+  .ticket-head[hidden] { display:none; }
+  .ticket-head:before, .ticket-head:after {
+    content:""; position:absolute; bottom:calc(var(--n) / -2); width:var(--n); height:var(--n); border-radius:50%;
+    background:#353850; /* shortcut: solid colour, not a true cutout; match page bg if it changes */
+  }
+  .ticket-head:before { left:calc(var(--n) / -2); }
+  .ticket-head:after { right:calc(var(--n) / -2); }
+  .ticket-body { padding:clamp(15px,calc(6cqw - 5px),27px) clamp(12px,calc(1.4cqw + 8px),16px) clamp(6px,2cqw,10px); text-align:center; }
+  .datetime { color:#111; font-size:clamp(14px,5.2cqw,24px); font-weight:500; letter-spacing:.2px; margin:0 0 clamp(1px,0.4cqw,3px); font-variant-numeric:tabular-nums; }
+  .qr { width:min(86%,46vh); aspect-ratio:1; margin:0 auto clamp(6px,2cqw,10px); }
+  .qr svg { display:block; width:100%; height:100%; }
+  .refresh { color:#666; font-size:clamp(12px,3.1cqw,16px); padding-bottom:clamp(14px,4.4cqw,24px); }
+  .notice { text-indent:2em; width:min(76.5%, 373px); overflow-wrap:anywhere; margin:clamp(18px,calc(8vw - 6px),38px) auto 0; font-size:clamp(11px,3.4vw,19px); line-height:1.65; color:#f4e4bd; text-align:justify; }
+  .settings-toggle {
+    position:absolute; right:16px; bottom:18px; width:42px; height:42px; border:1px solid #ffffff35;
+    border-radius:50%; background:#222638cc; color:#eee; font-size:20px; cursor:pointer;
+    opacity:.6; transition:opacity .2s; z-index:5;
+  }
+  .settings-toggle:focus,.settings-toggle:hover { opacity:1; }
+  .settings {
+    display:none; position:fixed; z-index:4; right:16px; bottom:70px; width:min(340px,calc(100vw - 32px));
+    padding:18px; border-radius:14px; color:#242438; background:#fff;
+    box-shadow:0 12px 40px #0005;
+  }
+  .settings.open { display:block; }
+  .settings h2 { margin:0 0 14px; font-size:18px; }
+  .settings label { display:block; margin:12px 0 6px; font-size:14px; }
+  .settings .check { display:flex; align-items:center; gap:8px; }
+  .settings .check input { width:auto; }
+  .settings input { width:100%; padding:10px; border:1px solid #c9c9d2; border-radius:8px; font:inherit; }
+  .actions { display:flex; gap:8px; margin-top:14px; }
+  .actions button { flex:1; border:0; padding:10px; border-radius:8px; cursor:pointer; font:inherit; }
+  .primary { background:#39394f; color:white; }
+  .secondary { background:#eeeef2; color:#222; }
+  .demo-stamp {
+    position:fixed; left:12px; bottom:18px; color:#fff9; font-size:11px; letter-spacing:1.5px;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="identity">V26101028(Nguyễn Văn Cảnh)</div>
+
+  <section class="ticket" aria-label="Thẻ minh họa">
+    <div class="ticket-head">将二维码对准扫描器刷码出场</div>
+    <div class="ticket-body">
+      <div class="datetime" id="datetime">2026-12-1 18:15:00</div>
+      <div class="qr"><svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 63"><path stroke="#000" d="M1 1.5h7m2 0h4m3 0h2m1 0h2m7 0h1m2 0h1m4 0h2m1 0h1m1 0h3m4 0h1m2 0h2m1 0h7m-61 1h1m5 0h1m4 0h2m1 0h1m2 0h1m1 0h2m1 0h3m2 0h4m4 0h2m2 0h3m1 0h1m1 0h2m4 0h2m1 0h1m5 0h1m-61 1h1m1 0h3m1 0h1m1 0h1m1 0h1m4 0h1m3 0h1m8 0h4m2 0h1m1 0h6m4 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-61 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h6m2 0h4m2 0h2m3 0h4m1 0h1m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-61 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m4 0h1m1 0h2m1 0h1m1 0h7m1 0h5m2 0h1m2 0h1m1 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-61 1h1m5 0h1m1 0h1m3 0h1m3 0h1m1 0h2m2 0h2m1 0h1m1 0h2m3 0h2m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m2 0h1m3 0h1m5 0h1m-61 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-53 1h1m1 0h2m2 0h5m2 0h1m1 0h1m3 0h2m3 0h3m1 0h2m1 0h2m4 0h3m2 0h1m-51 1h1m1 0h5m5 0h2m5 0h1m1 0h1m1 0h3m1 0h6m1 0h4m3 0h3m1 0h1m2 0h1m1 0h3m1 0h5m-59 1h2m2 0h2m1 0h1m1 0h1m2 0h5m1 0h1m2 0h1m4 0h7m4 0h1m1 0h1m2 0h1m6 0h1m1 0h1m1 0h4m-57 1h1m3 0h6m6 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h2m1 0h1m2 0h3m4 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h1m-60 1h1m1 0h2m4 0h2m3 0h1m2 0h2m1 0h2m4 0h1m2 0h3m1 0h2m4 0h3m1 0h3m1 0h2m4 0h1m2 0h2m1 0h1m-59 1h1m1 0h1m2 0h2m3 0h1m2 0h1m1 0h1m1 0h3m2 0h3m1 0h1m4 0h1m3 0h2m3 0h1m1 0h1m2 0h6m2 0h2m2 0h2m-56 1h2m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m3 0h2m1 0h1m6 0h1m1 0h4m1 0h1m2 0h2m4 0h5m2 0h1m-61 1h2m2 0h1m1 0h2m1 0h1m1 0h3m3 0h2m3 0h1m5 0h4m4 0h1m1 0h4m4 0h1m1 0h5m1 0h2m2 0h3m-58 1h1m5 0h1m1 0h2m1 0h1m1 0h4m1 0h1m7 0h3m1 0h6m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h4m1 0h2m-58 1h1m2 0h2m1 0h1m3 0h4m1 0h2m1 0h1m1 0h3m2 0h1m7 0h1m2 0h1m1 0h2m2 0h1m2 0h5m2 0h1m2 0h1m-58 1h2m1 0h2m1 0h4m7 0h1m1 0h1m5 0h1m1 0h3m4 0h3m3 0h3m1 0h1m2 0h2m3 0h4m1 0h1m-57 1h5m2 0h4m1 0h2m2 0h1m1 0h1m9 0h2m4 0h1m1 0h2m6 0h1m1 0h3m1 0h2m2 0h2m1 0h2m-61 1h1m1 0h2m3 0h1m6 0h3m2 0h1m1 0h1m1 0h1m1 0h1m3 0h3m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m4 0h1m4 0h1m-61 1h1m2 0h2m1 0h3m1 0h3m2 0h1m1 0h2m1 0h4m6 0h1m1 0h2m1 0h3m5 0h1m3 0h4m1 0h4m1 0h1m-58 1h1m2 0h1m1 0h1m3 0h2m1 0h3m1 0h2m1 0h3m3 0h1m3 0h1m1 0h2m3 0h2m1 0h2m1 0h2m5 0h1m3 0h2m2 0h1m1 0h1m-60 1h3m2 0h2m4 0h1m2 0h1m5 0h2m1 0h1m1 0h1m5 0h1m2 0h3m1 0h1m1 0h2m2 0h2m4 0h3m4 0h2m1 0h1m-60 1h1m3 0h1m2 0h4m2 0h2m3 0h1m3 0h5m1 0h1m3 0h1m1 0h2m3 0h1m1 0h2m1 0h1m2 0h1m2 0h3m5 0h1m-59 1h3m2 0h1m2 0h2m3 0h1m1 0h1m1 0h4m1 0h2m5 0h2m3 0h3m3 0h3m3 0h4m1 0h4m3 0h2m-61 1h2m1 0h1m1 0h1m3 0h1m2 0h3m3 0h3m1 0h1m1 0h4m5 0h1m1 0h1m6 0h4m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m-60 1h1m4 0h4m3 0h1m4 0h2m1 0h6m1 0h2m2 0h2m2 0h1m1 0h1m2 0h3m6 0h1m2 0h2m1 0h1m2 0h1m1 0h1m-61 1h1m1 0h1m4 0h1m1 0h6m2 0h1m1 0h1m1 0h2m1 0h2m3 0h2m1 0h4m2 0h2m1 0h4m3 0h1m1 0h1m2 0h2m1 0h1m2 0h2m-61 1h3m1 0h5m1 0h1m1 0h1m2 0h4m1 0h1m4 0h1m1 0h6m1 0h1m1 0h1m1 0h1m4 0h1m2 0h3m1 0h1m1 0h6m1 0h2m-61 1h1m2 0h2m3 0h3m1 0h3m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m3 0h2m3 0h5m1 0h3m2 0h1m3 0h1m-57 1h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h3m2 0h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h3m5 0h1m2 0h1m1 0h2m1 0h1m1 0h2m2 0h1m-61 1h1m1 0h3m3 0h2m1 0h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h1m2 0h1m3 0h3m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m2 0h2m3 0h1m2 0h1m-60 1h2m1 0h6m2 0h1m3 0h2m1 0h3m1 0h1m1 0h2m1 0h11m4 0h2m3 0h3m1 0h6m-57 1h1m1 0h1m2 0h1m3 0h1m2 0h2m2 0h1m1 0h2m3 0h3m1 0h2m1 0h3m4 0h1m1 0h6m2 0h3m1 0h3m1 0h1m1 0h1m-57 1h2m1 0h5m1 0h2m1 0h2m2 0h4m2 0h5m4 0h3m4 0h3m2 0h3m1 0h1m1 0h2m1 0h2m3 0h3m-60 1h1m1 0h1m1 0h1m1 0h3m2 0h2m2 0h3m1 0h1m2 0h3m1 0h2m2 0h1m4 0h1m1 0h2m1 0h1m3 0h2m1 0h1m2 0h2m2 0h1m-54 1h1m1 0h3m2 0h3m1 0h2m1 0h2m1 0h2m2 0h1m1 0h1m3 0h3m2 0h2m2 0h1m1 0h1m2 0h2m3 0h1m2 0h1m1 0h1m2 0h2m2 0h1m-60 1h3m1 0h1m1 0h1m1 0h4m5 0h2m2 0h1m1 0h1m1 0h4m2 0h2m3 0h1m1 0h4m1 0h1m2 0h3m1 0h3m1 0h1m1 0h4m-61 1h1m3 0h1m1 0h6m1 0h1m1 0h2m3 0h1m1 0h6m2 0h1m3 0h2m4 0h1m1 0h3m1 0h2m2 0h7m2 0h1m-60 1h3m1 0h2m1 0h2m1 0h3m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m4 0h1m1 0h1m4 0h2m1 0h2m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-61 1h1m2 0h2m1 0h1m3 0h1m4 0h4m1 0h1m3 0h3m1 0h1m1 0h1m1 0h1m2 0h2m6 0h1m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m-60 1h1m2 0h1m4 0h1m5 0h1m2 0h6m4 0h2m1 0h1m3 0h3m1 0h1m2 0h1m1 0h1m3 0h2m1 0h5m1 0h1m1 0h2m-61 1h1m1 0h6m1 0h1m5 0h1m1 0h2m2 0h1m5 0h1m1 0h2m1 0h1m2 0h2m2 0h3m3 0h1m3 0h3m1 0h3m2 0h3m-60 1h1m1 0h2m2 0h2m1 0h1m1 0h3m4 0h5m4 0h2m1 0h1m2 0h1m1 0h4m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m3 0h1m2 0h1m-59 1h3m2 0h1m1 0h2m4 0h2m1 0h5m3 0h1m1 0h1m1 0h2m2 0h4m1 0h1m4 0h1m1 0h5m1 0h2m1 0h6m-60 1h1m1 0h4m1 0h1m2 0h2m1 0h3m2 0h2m2 0h3m1 0h4m2 0h1m1 0h2m1 0h5m1 0h2m1 0h1m1 0h1m2 0h1m8 0h1m-61 1h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m1 0h4m3 0h2m1 0h1m2 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h3m-61 1h1m6 0h3m1 0h2m1 0h1m1 0h5m2 0h2m3 0h4m1 0h1m1 0h1m2 0h1m4 0h1m3 0h2m1 0h1m1 0h1m3 0h1m3 0h1m-61 1h2m1 0h2m1 0h1m2 0h1m1 0h1m5 0h7m1 0h1m4 0h2m2 0h1m1 0h1m1 0h1m2 0h3m2 0h3m2 0h2m4 0h1m1 0h1m-57 1h3m1 0h3m1 0h4m1 0h1m5 0h9m1 0h1m6 0h4m4 0h1m1 0h1m2 0h4m4 0h1m-59 1h8m1 0h2m1 0h2m2 0h2m3 0h2m2 0h1m3 0h1m1 0h3m1 0h3m2 0h2m1 0h4m1 0h1m1 0h3m1 0h2m1 0h2m-61 1h3m1 0h1m2 0h3m4 0h2m1 0h1m1 0h1m2 0h1m2 0h1m9 0h1m4 0h1m1 0h1m4 0h1m2 0h3m2 0h3m-58 1h4m2 0h1m1 0h1m3 0h1m4 0h1m2 0h1m2 0h1m4 0h5m2 0h4m2 0h3m1 0h14m1 0h1m-53 1h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h7m3 0h2m1 0h1m1 0h1m2 0h3m1 0h2m1 0h1m4 0h1m3 0h1m1 0h2m-60 1h7m5 0h2m1 0h3m4 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h3m1 0h2m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1m3 0h1m-61 1h1m5 0h1m1 0h2m5 0h1m3 0h1m4 0h1m3 0h1m3 0h2m1 0h2m1 0h1m2 0h3m3 0h1m3 0h2m3 0h1m-57 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h2m1 0h1m6 0h2m2 0h5m1 0h1m-59 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m4 0h2m1 0h2m2 0h2m1 0h1m1 0h3m3 0h3m3 0h3m2 0h3m2 0h2m1 0h1m-61 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h2m4 0h1m3 0h1m3 0h1m1 0h1m2 0h1m-61 1h1m5 0h1m2 0h5m1 0h2m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m2 0h1m-61 1h7m1 0h1m2 0h2m1 0h2m3 0h2m2 0h2m4 0h3m4 0h2m4 0h2m2 0h5m3 0h3m1 0h3"/></svg></div>
+      <div class="refresh">刷新二维码</div>
+    </div>
+  </section>
+
+  <p class="notice">尊敬的员工您好，您已进入企业涉密区域，出于企业安全考虑，您的手机摄像头将被禁止拍摄，感谢您的配合。</p>
+</main>
+
+<button class="settings-toggle" id="settingsToggle" aria-label="Mở cài đặt" title="Cài đặt">⚙</button>
+<section class="settings" id="settingsPanel" aria-label="Cài đặt thời gian">
+  <h2>Cài đặt ngày giờ</h2>
+  <label for="manualDate">Nhập ngày và giờ</label>
+  <input type="datetime-local" id="manualDate" step="1">
+  <label class="check"><input type="checkbox" id="toggleHead" checked> Hiện tab màu vàng</label>
+  <div class="actions">
+    <button class="primary" id="applyManual">Áp dụng</button>
+    <button class="secondary" id="useNow">Dùng thời gian hiện tại</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const output = document.getElementById('datetime');
+  const panel = document.getElementById('settingsPanel');
+  const input = document.getElementById('manualDate');
+  let fixedTime = null;
+
+  const pad = n => String(n).padStart(2, '0');
+  const format = date =>
+    `${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+
+  function render() {
+    output.textContent = format(fixedTime || new Date());
+  }
+  render();
+
+  document.getElementById('settingsToggle').addEventListener('click', () => {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) {
+      const d = fixedTime || new Date();
+      input.value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+  });
+
+  document.getElementById('applyManual').addEventListener('click', () => {
+    if (!input.value) return;
+    const parsed = new Date(input.value);
+    if (!Number.isNaN(parsed.getTime())) {
+      fixedTime = parsed;
+      render();
+      panel.classList.remove('open');
+    }
+  });
+
+  const head = document.querySelector('.ticket-head');
+  document.getElementById('toggleHead').addEventListener('change', e => { head.hidden = !e.target.checked; });
+
+  document.getElementById('useNow').addEventListener('click', () => {
+    fixedTime = null;
+    render();
+    panel.classList.remove('open');
+  });
+})();
+</script>
+</body>
+</html>
